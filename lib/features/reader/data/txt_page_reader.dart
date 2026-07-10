@@ -4,6 +4,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
+// [기본 양식화] .txt로 옮기며 사라진 줄바꿈/띄어쓰기를 보정하기 위해 추가.
+import '../../../core/utils/text_normalizer.dart';
 import '../../../core/utils/utf8_decoder.dart';
 import '../domain/txt_file_info.dart';
 import '../domain/txt_reader_config.dart';
@@ -51,7 +53,10 @@ class TxtPageReader {
 
       final normalized = text.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
 
-      final lines = normalized.split('\n');
+      // [기본 양식화] 페이지 텍스트를 줄로 나누기 전에 서술/대사를 분리하고 잉여 공백을 정리한다.
+      final formatted = TextNormalizer.normalize(normalized);
+
+      final lines = formatted.split('\n');
 
       _putCache(pageIndex, lines);
 

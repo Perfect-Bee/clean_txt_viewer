@@ -20,16 +20,17 @@
 ///
 ///     "마르고 닳도록"
 ///
-class BasicFormatter {
-  const BasicFormatter._();
+// basic_formatter.dart(BasicFormatter)를 대체. 로직은 동일하고 이름만 정리함.
+class TextNormalizer {
+  const TextNormalizer._();
 
   /// 대사로 인식할 따옴표 쌍의 정규식.
   /// 새 따옴표 종류를 추가하려면 패턴을 한 줄 더 넣으면 된다.
   static final RegExp _dialogue = RegExp(
     r'"[^"]*"' // 곧은 큰따옴표 "..."
-    r'|\u201C[^\u201D]*\u201D' // 둥근 큰따옴표 “...”
-    r'|\u300C[^\u300D]*\u300D' // 낫표 「...」
-    r'|\u300E[^\u300F]*\u300F', // 겹낫표 『...』
+    r'|“[^”]*”' // 둥근 큰따옴표 “...”
+    r'|「[^」]*」' // 낫표 「...」
+    r'|『[^』]*』', // 겹낫표 『...』
   );
 
   /// 줄바꿈 양옆에 붙은 공백(스페이스/탭) 제거용.
@@ -39,7 +40,7 @@ class BasicFormatter {
   static final RegExp _extraBlankLines = RegExp(r'\n{3,}');
 
   /// 한 페이지(또는 청크) 분량의 원문 텍스트를 양식화한다.
-  static String format(String raw) {
+  static String normalize(String raw) {
     if (raw.isEmpty) return raw;
 
     // 1) 대사 앞뒤에 빈 줄을 넣어 서술과 분리한다.
