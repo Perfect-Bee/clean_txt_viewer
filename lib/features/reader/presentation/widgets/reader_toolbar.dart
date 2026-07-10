@@ -14,6 +14,8 @@ class ReaderToolbar extends StatelessWidget {
     required this.loading,
     required this.selectable,
     required this.onSelectableChanged,
+    required this.autoAdvance,
+    required this.onAutoAdvanceChanged,
     required this.onPreviousPage,
     required this.onNextPage,
     required this.onSliderChanged,
@@ -27,8 +29,10 @@ class ReaderToolbar extends StatelessWidget {
   final int previewPageIndex;
   final bool loading;
   final bool selectable;
+  final bool autoAdvance;
 
   final ValueChanged<bool> onSelectableChanged;
+  final ValueChanged<bool> onAutoAdvanceChanged;
   final VoidCallback? onPreviousPage;
   final VoidCallback? onNextPage;
   final ValueChanged<double> onSliderChanged;
@@ -94,6 +98,13 @@ class ReaderToolbar extends StatelessWidget {
               Switch(
                 value: selectable,
                 onChanged: onSelectableChanged,
+              ),
+              const SizedBox(width: 12),
+              // [자동 넘김/수동 넘김] 스크롤 시 다음 페이지 자동 이동 여부를 선택하는 스위치.
+              Text(autoAdvance ? '자동 넘김' : '수동 넘김'),
+              Switch(
+                value: autoAdvance,
+                onChanged: onAutoAdvanceChanged,
               ),
               const Spacer(),
               IconButton(

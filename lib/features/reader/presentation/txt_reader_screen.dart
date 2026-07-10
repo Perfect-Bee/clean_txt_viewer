@@ -29,6 +29,8 @@ class _TxtReaderScreenState extends State<TxtReaderScreen> {
 
   bool _loading = false;
   bool _selectable = false;
+  // [자동 넘김/수동 넘김] 스크롤로 다음 페이지 자동 이동 여부. 기본값은 수동.
+  bool _autoAdvance = false;
   double _fontSize = 15;
 
   String? _error;
@@ -50,6 +52,8 @@ class _TxtReaderScreenState extends State<TxtReaderScreen> {
   }
 
   void _handleScroll() {
+    // [자동 넘김/수동 넘김] 수동 모드에서는 스크롤로 다음 페이지가 자동으로 넘어가지 않는다.
+    if (!_autoAdvance) return;
     if (!_scrollController.hasClients) return;
 
     final fileInfo = _fileInfo;
@@ -214,6 +218,13 @@ class _TxtReaderScreenState extends State<TxtReaderScreen> {
           onSelectableChanged: (value) {
             setState(() {
               _selectable = value;
+            });
+          },
+          // [자동 넘김/수동 넘김] 툴바 스위치로 자동 넘김 여부를 전환한다.
+          autoAdvance: _autoAdvance,
+          onAutoAdvanceChanged: (value) {
+            setState(() {
+              _autoAdvance = value;
             });
           },
           onPreviousPage: _pageIndex <= 0
