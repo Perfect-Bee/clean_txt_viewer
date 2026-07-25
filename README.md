@@ -332,8 +332,14 @@ flutter run
 
 릴리즈 APK 생성
 
+#### apk
 ```bash
 flutter build apk --release
+```
+
+#### windows
+```bash
+flutter build windows --release
 ```
 
 생성 위치
