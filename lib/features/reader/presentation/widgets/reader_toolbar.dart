@@ -16,6 +16,8 @@ class ReaderToolbar extends StatelessWidget {
     required this.onSelectableChanged,
     required this.autoAdvance,
     required this.onAutoAdvanceChanged,
+    required this.formatEnabled,
+    required this.onFormatEnabledChanged,
     required this.onPreviousPage,
     required this.onNextPage,
     required this.onSliderChanged,
@@ -30,9 +32,11 @@ class ReaderToolbar extends StatelessWidget {
   final bool loading;
   final bool selectable;
   final bool autoAdvance;
+  final bool formatEnabled;
 
   final ValueChanged<bool> onSelectableChanged;
   final ValueChanged<bool> onAutoAdvanceChanged;
+  final ValueChanged<bool> onFormatEnabledChanged;
   final VoidCallback? onPreviousPage;
   final VoidCallback? onNextPage;
   final ValueChanged<double> onSliderChanged;
@@ -105,6 +109,13 @@ class ReaderToolbar extends StatelessWidget {
               Switch(
                 value: autoAdvance,
                 onChanged: onAutoAdvanceChanged,
+              ),
+              const SizedBox(width: 12),
+              // [문장/대사 분리] 서술과 대사를 빈 줄로 나누는 기본 양식화 on/off 스위치.
+              const Text('문장·대사 분리'),
+              Switch(
+                value: formatEnabled,
+                onChanged: onFormatEnabledChanged,
               ),
               const Spacer(),
               IconButton(

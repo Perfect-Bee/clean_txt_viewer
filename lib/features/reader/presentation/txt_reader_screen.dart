@@ -31,6 +31,8 @@ class _TxtReaderScreenState extends State<TxtReaderScreen> {
   bool _selectable = false;
   // [자동 넘김/수동 넘김] 스크롤로 다음 페이지 자동 이동 여부. 기본값은 수동.
   bool _autoAdvance = false;
+  // [문장/대사 분리] 서술과 대사를 빈 줄로 나누는 기본 양식화 적용 여부. 기본값은 켜짐.
+  bool _formatEnabled = true;
   double _fontSize = 15;
 
   String? _error;
@@ -131,6 +133,7 @@ class _TxtReaderScreenState extends State<TxtReaderScreen> {
       final lines = await _pageReader.readPage(
         fileInfo: fileInfo,
         pageIndex: clamped,
+        formatEnabled: _formatEnabled,
       );
 
       if (!mounted || ticket != _loadTicket || version != _fileVersion) {
@@ -156,6 +159,7 @@ class _TxtReaderScreenState extends State<TxtReaderScreen> {
       _pageReader.prefetchAround(
         fileInfo: fileInfo,
         pageIndex: clamped,
+        formatEnabled: _formatEnabled,
       );
     } catch (e) {
       if (!mounted || ticket != _loadTicket) return;
@@ -226,6 +230,14 @@ class _TxtReaderScreenState extends State<TxtReaderScreen> {
             setState(() {
               _autoAdvance = value;
             });
+          },
+          // [문장/대사 분리] 툴바 스위치로 기본 양식화 적용 여부를 전환하고 현재 페이지를 다시 불러온다.
+          formatEnabled: _formatEnabled,
+          onFormatEnabledChanged: (value) {
+            setState(() {
+              _formatEnabled = value;
+            });
+            _showPage(_pageIndex, resetScroll: true);
           },
           onPreviousPage: _pageIndex <= 0
               ? null
