@@ -11,16 +11,20 @@ import '../domain/txt_file_info.dart';
 import '../domain/txt_reader_config.dart';
 
 class TxtPageReader {
-  final LinkedHashMap<int, List<String>> _pageCache = LinkedHashMap();
+  // 캐시 키는 "$pageIndex-$formatEnabled" 형태로, 서술/대사 분리 여부에 따라
+  // 같은 페이지라도 다른 결과를 캐시할 수 있도록 한다.
+  final LinkedHashMap<String, List<String>> _pageCache = LinkedHashMap();
 
   Future<List<String>> readPage({
     required TxtFileInfo fileInfo,
     required int pageIndex,
+    bool formatEnabled = true,
   }) async {
-    final cached = _pageCache.remove(pageIndex);
+    final cacheKey = _cacheKey(pageIndex, formatEnabled);
+    final cached = _pageCache.remove(cacheKey);
 
     if (cached != null) {
-      _pageCache[pageIndex] = cached;
+      _pageCache[cacheKey] = cached;
       return cached;
     }
 
@@ -53,12 +57,13 @@ class TxtPageReader {
 
       final normalized = text.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
 
-      // [기본 양식화] 페이지 텍스트를 줄로 나누기 전에 서술/대사를 분리하고 잉여 공백을 정리한다.
-      final formatted = TextNormalizer.normalize(normalized);
+      // [기본 양식화] 서술/대사 분리가 켜져 있을 때만 페이지 텍스트를 줄로 나누기 전에 적용한다.
+      final formatted =
+          formatEnabled ? TextNormalizer.normalize(normalized) : normalized;
 
       final lines = formatted.split('\n');
 
-      _putCache(pageIndex, lines);
+      _putCache(cacheKey, lines);
 
       return lines;
     } finally {
@@ -69,16 +74,18 @@ class TxtPageReader {
   void prefetchAround({
     required TxtFileInfo fileInfo,
     required int pageIndex,
+    bool formatEnabled = true,
   }) {
     for (final page in <int>[pageIndex + 1, pageIndex - 1]) {
       if (page < 0 || page >= fileInfo.pageCount) continue;
-      if (_pageCache.containsKey(page)) continue;
+      if (_pageCache.containsKey(_cacheKey(page, formatEnabled))) continue;
 
       Future<void>(() async {
         try {
           await readPage(
             fileInfo: fileInfo,
             pageIndex: page,
+            formatEnabled: formatEnabled,
           );
         } catch (_) {
           // 미리 읽기는 실패해도 현재 화면에 영향을 주지 않는다.
@@ -91,9 +98,11 @@ class TxtPageReader {
     _pageCache.clear();
   }
 
-  void _putCache(int index, List<String> lines) {
-    _pageCache.remove(index);
-    _pageCache[index] = lines;
+  String _cacheKey(int index, bool formatEnabled) => '$index-$formatEnabled';
+
+  void _putCache(String key, List<String> lines) {
+    _pageCache.remove(key);
+    _pageCache[key] = lines;
 
     while (_pageCache.length > TxtReaderConfig.maxCachedPages) {
       _pageCache.remove(_pageCache.keys.first);
